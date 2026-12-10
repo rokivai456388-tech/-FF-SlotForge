@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF SlotForge — Free Fire Slot & Custom Arena</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Tactical Grid Layer -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" onclick="switchView('home')">
+        <div class="brand-badge">SF</div>
+        <div>
+          <div class="brand-title">FF SLOTFORGE</div>
+          <div class="brand-sub">TACTICAL SLOT &amp; ROOM ENGINE</div>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" data-view="home" onclick="switchView('home')">হোম</button>
+        <button class="nav-btn" data-view="tournaments" onclick="switchView('tournaments')">টুর্নামেন্ট</button>
+        <button class="nav-btn" data-view="roompass" onclick="switchView('roompass')">
+          রুম পাস <span id="roomBadge" class="pill-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="notices" onclick="switchView('notices')">
+          নোটিশ ও অ্যাড <span id="noticeBadge" class="pill-count">0</span>
+        </button>
+        <button id="adminNavBtn" class="nav-btn admin-pill hidden" data-view="admin" onclick="switchView('admin')">
+          অ্যাডমিন প্যানেল
+        </button>
+      </nav>
+
+      <div class="player-chip">
+        <div class="player-meta">
+          <span id="activeUserDisplay" class="player-name">অ্যাকাউন্ট যুক্ত নয়</span>
+          <span id="activeUidDisplay" class="player-uid">লগইন / অ্যাকাউন্ট খুলুন</span>
+        </div>
+        <button id="authBtn" class="btn btn-sm btn-cyan" onclick="openAuthModal()">লগইন / অ্যাকাউন্ট</button>
+        <button id="logoutBtn" class="btn btn-sm btn-ghost hidden" onclick="logoutCurrentUser()">লগআউট</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Broadcast Ticker -->
+  <div class="ticker-bar">
+    <div class="container ticker-inner">
+      <span class="ticker-tag">FF SLOTFORGE LIVE</span>
+      <div id="liveTickerText" class="ticker-scroll">
+        স্বাগতম FF SlotForge ফ্রি ফায়ার টুর্নামেন্ট অ্যারেনায়! পেমেন্ট নম্বর: 01898388465 (বিকাশ / নগদ পার্সোনাল) • হেল্পলাইন হোয়াটসঅ্যাপ: 01701456388
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-content">
+          <span class="badge-glow">FF SLOTFORGE • অ্যান্টি-চিট সিকিউরড অ্যারেনা</span>
+          <h1>কাস্টম স্লট ফোর্জ ও প্রাইভেট রুম কমান্ড সেন্টার</h1>
+          <p>
+            <strong>FF SlotForge</strong>-এ সোলো, ডুও বা স্কোয়াড স্লট বুক করুন, বিকাশ/নগদ (<strong>01898388465</strong>) সেন্ড মানি করে Apply করুন।
+            অ্যাডমিন ভেরিফাই করে Approve করলে আপনার স্লট কনফার্ম হবে এবং নির্ধারিত সময়ে প্রাইভেট <strong>Room ID ও Password</strong> পাবেন।
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="switchView('tournaments')">টুর্নামেন্ট লিস্ট দেখুন</button>
+            <button class="btn btn-secondary" onclick="switchView('roompass')">আমার রুম পাস দেখুন</button>
+          </div>
+          <div class="payment-info-strip">
+            <span>বিকাশ / নগদ সেন্ড মানি: <strong>01898388465</strong></span>
+            <span>•</span>
+            <span>হেল্প হোয়াটসঅ্যাপ: <strong>01701456388</strong></span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="statActiveMatches">0</div>
+            <div class="stat-label">চলমান ও আসন্ন ম্যাচ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statApprovedSlots">0</div>
+            <div class="stat-label">কনফার্মড স্লট</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statPendingApps">0</div>
+            <div class="stat-label">পেন্ডিং ভেরিফিকেশন</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statTotalUsers">0</div>
+            <div class="stat-label">রেজিস্টার্ড অ্যাকাউন্ট</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Broadcast Announcements & Ads Feed -->
+      <div class="section-header">
+        <div>
+          <h2>অ্যাডমিন নোটিশ, আপডেট ও স্পেশাল অ্যাড</h2>
+          <p class="muted">নতুন মেসেজ, অফার বা ছবি/অ্যাড দিলে যে অ্যাকাউন্ট খুলবে সবার কাছে চলে আসবে</p>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="switchView('notices')">সব দেখুন →</button>
+      </div>
+      <div id="homeAnnouncementsList" class="announcements-grid"></div>
+
+      <!-- Featured Tournaments Preview -->
+      <div class="section-header" style="margin-top: 28px;">
+        <div>
+          <h2>FF SlotForge লাইভ ম্যাচসমূহ</h2>
+          <p class="muted">পছন্দের ম্যাচ সিলেক্ট করে আপনার নাম, Free Fire UID ও স্লট দিয়ে Apply করুন</p>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="switchView('tournaments')">সব টুর্নামেন্ট →</button>
+      </div>
+      <div id="homeMatchesList" class="matches-grid"></div>
+    </section>
+
+    <!-- TOURNAMENTS VIEW -->
+    <section id="view-tournaments" class="view">
+      <div class="section-header">
+        <div>
+          <h2>সকল ফ্রি ফায়ার টুর্নামেন্ট</h2>
+          <p class="muted">ম্যাচের সময়, এন্ট্রি ফি, প্রাইজ পুল এবং খালি স্লট দেখে জয়েন করুন</p>
+        </div>
+        <div class="filter-tabs" id="modeFilterTabs">
+          <button class="filter-btn active" data-mode="ALL" onclick="setModeFilter('ALL')">সব ম্যাচ</button>
+          <button class="filter-btn" data-mode="SOLO" onclick="setModeFilter('SOLO')">Solo</button>
+          <button class="filter-btn" data-mode="DUO" onclick="setModeFilter('DUO')">Duo</button>
+          <button class="filter-btn" data-mode="SQUAD" onclick="setModeFilter('SQUAD')">Squad</button>
+        </div>
+      </div>
+      <div id="tournamentsList" class="matches-grid"></div>
+    </section>
+
+    <!-- ROOM PASS & MY APPLICATIONS VIEW -->
+    <section id="view-roompass" class="view">
+      <div class="section-header">
+        <div>
+          <h2>আমার স্লট স্ট্যাটাস ও প্রাইভেট রুম কোড</h2>
+          <p class="muted">শুধুমাত্র যাদের পেমেন্ট ও স্লট অ্যাডমিন অ্যাপ্রুভ করবেন, তাদের কাছেই রুম আইডি ও পাসওয়ার্ড মেসেজ আসবে</p>
+        </div>
+      </div>
+      <div id="myApplicationsList" class="applications-list"></div>
+    </section>
+
+    <!-- NOTICES & ADS VIEW -->
+    <section id="view-notices" class="view">
+      <div class="section-header">
+        <div>
+          <h2>সবার জন্য ব্রডকাস্ট মেসেজ ও অ্যাড</h2>
+          <p class="muted">নতুন আপডেট, নিয়মকানুন এবং অ্যাডমিনের দেওয়া ছবি/ব্যানার বিজ্ঞাপন</p>
+        </div>
+      </div>
+      <div id="allAnnouncementsList" class="announcements-grid"></div>
+    </section>
+
+    <!-- ADMIN PANEL VIEW (ONLY VISIBLE WHEN LOGGED IN AS ADMIN) -->
+    <section id="view-admin" class="view">
+      <div id="adminDashboard" class="admin-dashboard">
+        <div class="admin-top-bar">
+          <div>
+            <h2>FF SlotForge অ্যাডমিন কন্ট্রোল প্যানেল</h2>
+            <p class="muted">পেমেন্ট নম্বর: <strong>01898388465</strong> • ইউজার: <strong>adminbn</strong> • স্লট, টাইম, রুম কোড ও ব্রডকাস্ট নিয়ন্ত্রণ</p>
+          </div>
+          <div class="admin-top-actions">
+            <button class="btn btn-sm btn-ghost" onclick="logoutCurrentUser()">অ্যাডমিন লগআউট</button>
+          </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-atab="approvals" onclick="switchAdminTab('approvals')">
+            অ্যাপ্লাই ও পেমেন্ট ভেরিফিকেশন <span id="adminPendingBadge" class="pill-count">0</span>
+          </button>
+          <button class="admin-tab" data-atab="matches" onclick="switchAdminTab('matches')">
+            ম্যাচ তৈরি ও টাইম সেট
+          </button>
+          <button class="admin-tab" data-atab="roomcode" onclick="switchAdminTab('roomcode')">
+            রুম আইডি ও পাসওয়ার্ড মেসেজ
+          </button>
+          <button class="admin-tab" data-atab="broadcast" onclick="switchAdminTab('broadcast')">
+            সবাইকে মেসেজ ও অ্যাড/ছবি দিন
+          </button>
+        </div>
+
+        <!-- TAB 1: APPROVALS & SLOT COUNT -->
+        <div id="atab-approvals" class="admin-tab-panel active">
+          <div class="admin-summary-grid" id="adminMatchSlotSummary"></div>
+
+          <div class="card-panel">
+            <h3>প্লেয়ার ও স্কোয়াড অ্যাপ্লাই ভেরিফিকেশন</h3>
+            <p class="muted">কে কোন স্লট নিয়েছে, তার নাম, Free Fire UID, সেন্ডার নম্বর ও TrxID দেখে Approve করুন। Approve করলে প্লেয়ারের Apply Success হবে এবং রুম কোড পাওয়ার যোগ্য হবে।</p>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ম্যাচ</th>
+                    <th>প্লেয়ার / টিম নাম</th>
+                    <th>Free Fire UID</th>
+                    <th>স্লট নং</th>
+                    <th>পেমেন্ট (01898388465)</th>
+                    <th>স্ট্যাটাস</th>
+                    <th>অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="adminApplicationsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CREATE & EDIT MATCH SCHEDULE / ENTRY FEE -->
+        <div id="atab-matches" class="admin-tab-panel">
+          <div class="admin-two-col">
+            <div class="card-panel">
+              <h3>নতুন টুর্নামেন্ট তৈরি করুন</h3>
+              <form id="createMatchForm" onsubmit="handleCreateMatch(event)" class="stack-form">
+                <label>টুর্নামেন্টের নাম
+                  <input type="text" id="mTitle" required placeholder="যেমন: FF SlotForge Squad Rush #505" />
+                </label>
+                <div class="form-row">
+                  <label>মোড
+                    <select id="mMode">
+                      <option value="SQUAD">Squad (4v4)</option>
+                      <option value="DUO">Duo (2v2)</option>
+                      <option value="SOLO">Solo (1v1)</option>
+                    </select>
+                  </label>
+                  <label>ম্যাপ
+                    <select id="mMap">
+                      <option value="Bermuda">Bermuda</option>
+                      <option value="Purgatory">Purgatory</option>
+                      <option value="Kalahari">Kalahari</option>
+                      <option value="Alpine">Alpine</option>
+                      <option value="Clash Squad">Clash Squad</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>এন্ট্রি ফি (টাকা — ০ দিলে ফ্রি)
+                    <input type="number" id="mEntryFee" min="0" required value="50" />
+                  </label>
+                  <label>মোট স্লট সংখ্যা
+                    <input type="number" id="mTotalSlots" min="2" max="100" required value="48" />
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>প্রাইজ পুল (টাকা)
+                    <input type="text" id="mPrizePool" required placeholder="যেমন: ১৫০০ টাকা" />
+                  </label>
+                  <label>পার কিল রিওয়ার্ড
+                    <input type="text" id="mPerKill" required placeholder="যেমন: ১০ টাকা" />
+                  </label>
+                </div>
+                <label>ম্যাচের তারিখ ও সময় (আপনি সেট করবেন)
+                  <input type="datetime-local" id="mScheduleTime" required />
+                </label>
+                <label>নিয়মাবলি / অতিরিক্ত তথ্য
+                  <textarea id="mRules" rows="2" placeholder="যেমন: হ্যাক বা প্যানেল ব্যবহার করলে ব্যান। ম্যাচ শুরুর ১০ মিনিট আগে রুম কোড দেওয়া হবে।"></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary">টুর্নামেন্ট পাবলিশ করুন</button>
+              </form>
+            </div>
+
+            <div class="card-panel">
+              <h3>বিদ্যমান ম্যাচের সময় ও এন্ট্রি ফি আপডেট</h3>
+              <p class="muted">যেকোনো ম্যাচের সময় পরিবর্তন করলে প্লেয়ারদের স্ক্রিনে সাথে সাথে আপডেট হবে।</p>
+              <div id="adminManageMatchesList" class="manage-matches-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SEND ROOM ID & PASSWORD ONLY TO APPROVED SLOT HOLDERS -->
+        <div id="atab-roomcode" class="admin-tab-panel">
+          <div class="admin-two-col">
+            <div class="card-panel">
+              <h3>রুম আইডি ও পাসওয়ার্ড পাঠান (শুধুমাত্র স্লট হোল্ডারদের)</h3>
+              <p class="muted">
+                যে ম্যাচ সিলেক্ট করবেন, সেই ম্যাচের <strong>শুধুমাত্র Approved স্লট নেওয়া প্লেয়ারদের</strong> রুম পাসে প্রাইভেট মেসেজ আকারে Room ID ও Password চলে যাবে। যারা স্লট নেয়নি বা পেন্ডিং আছে তারা পাবে না।
+              </p>
+              <form id="roomDispatchForm" onsubmit="handleSendRoomCode(event)" class="stack-form">
+                <label>ম্যাচ নির্বাচন করুন
+                  <select id="roomMatchSelect" onchange="renderApprovedSlotRecipients()"></select>
+                </label>
+                <div class="form-row">
+                  <label>Room ID
+                    <input type="text" id="roomCodeInput" required placeholder="যেমন: 84920174" />
+                  </label>
+                  <label>Room Password
+                    <input type="text" id="roomPassInput" required placeholder="যেমন: FF9988" />
+                  </label>
+                </div>
+                <label>অ্যাডমিন নির্দেশনা / মেসেজ (প্লেয়ারদের জন্য)
+                  <textarea id="roomNoteInput" rows="2" placeholder="যেমন: নির্ধারিত স্লটে বসুন, সময়মতো ম্যাচ শুরু হবে।"></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary">শুধুমাত্র অ্যাপ্রুভড স্লট হোল্ডারদের মেসেজ পাঠান</button>
+              </form>
+            </div>
+
+            <div class="card-panel">
+              <h3>এই ম্যাচের অ্যাপ্রুভড স্লট প্রাপক তালিকা</h3>
+              <p class="muted">নিচের তালিকাভুক্ত প্লেয়াররাই রুম কোড ও পাসওয়ার্ড মেসেজ পাবেন:</p>
+              <div id="approvedRecipientsBox" class="recipients-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: BROADCAST MESSAGE & AD IMAGE TO ALL REGISTERED ACCOUNTS -->
+        <div id="atab-broadcast" class="admin-tab-panel">
+          <div class="admin-two-col">
+            <div class="card-panel">
+              <h3>সব ইউজারকে মেসেজ ও অ্যাড/ছবি পাঠান</h3>
+              <p class="muted">
+                এখানে কোনো নতুন ঘোষণা, মেসেজ বা ছবি/অ্যাড দিলে ওয়েবসাইটে যে যে অ্যাকাউন্ট খুলবে সবার কাছে তা দৃশ্যমান হবে এবং নোটিফিকেশন কাউন্টে যুক্ত হবে।
+              </p>
+              <form id="broadcastForm" onsubmit="handlePublishBroadcast(event)" class="stack-form">
+                <label>ধরণ নির্বাচন করুন
+                  <select id="bType">
+                    <option value="NOTICE">গুরুত্বপূর্ণ নোটিশ / আপডেট</option>
+                    <option value="AD">স্পেশাল অ্যাড / প্রমোশন</option>
+                    <option value="EVENT">নতুন টুর্নামেন্ট ঘোষণা</option>
+                  </select>
+                </label>
+                <label>শিরোনাম
+                  <input type="text" id="bTitle" required placeholder="যেমন: আজ রাত ১০টায় বিগ স্কোয়াড টুর্নামেন্ট!" />
+                </label>
+                <label>মেসেজ / বিস্তারিত বিবরণ
+                  <textarea id="bMessage" rows="3" required placeholder="সবাইকে জানানো যাচ্ছে যে..."></textarea>
+                </label>
+                <label>অ্যাড বা ব্যানার ছবি আপলোড করুন (ঐচ্ছিক, সর্বোচ্চ ১.৫ MB)
+                  <input type="file" id="bImageFile" accept="image/*" onchange="previewBroadcastImage(event)" />
+                </label>
+                <label>অথবা ছবির লিংক (URL — ঐচ্ছিক)
+                  <input type="url" id="bImageUrl" placeholder="https://example.com/banner.jpg" oninput="previewBroadcastUrl(event)" />
+                </label>
+                <div id="bImagePreviewWrap" class="image-preview-wrap hidden">
+                  <img id="bImagePreview" src="" alt="অ্যাড প্রিভিউ" />
+                </div>
+                <button type="submit" class="btn btn-primary">সবার অ্যাকাউন্টে পাবলিশ করুন</button>
+              </form>
+            </div>
+
+            <div class="card-panel">
+              <h3>পাবলিশ হওয়া মেসেজ ও অ্যাড ম্যানেজ করুন</h3>
+              <div id="adminBroadcastManageList" class="manage-matches-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating WhatsApp Help Center -->
+  <a
+    href="https://wa.me/8801701456388?text=%E0%A6%B9%E0%A7%87%E0%A6%B2%E0%A7%8D%E0%A6%AA%20%E0%A6%B8%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F%E0%A6%BE%E0%A6%B0%20%E0%A6%AB%E0%A7%8D%E0%A6%B0%E0%A6%BF%20%E0%A6%AB%E0%A6%BE%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B0%20%E0%A6%9F%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%A8%E0%A6%BE%E0%A6%AE%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="whatsapp-float"
+    title="হেল্প সেন্টার হোয়াটসঅ্যাপ: 01701456388"
+  >
+    <span class="wa-icon">💬</span>
+    <span class="wa-text">
+      <strong>হেল্প সেন্টার</strong>
+      <small>01701456388</small>
+    </span>
+  </a>
+
+  <!-- Unified Login / Account Modal (Player & Admin Same Login Box) -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>অ্যাকাউন্ট লগইন / রেজিস্ট্রেশন</h3>
+          <small class="muted">একই লগইন অপশনে ইউজার ও পাসওয়ার্ড ভেরিফাই হয়ে প্রবেশ করুন</small>
+        </div>
+        <button class="close-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+
+      <div class="auth-mode-switch">
+        <button type="button" id="tabLoginMode" class="auth-mode-btn active" onclick="setAuthModalMode('login')">লগইন করুন</button>
+        <button type="button" id="tabRegisterMode" class="auth-mode-btn" onclick="setAuthModalMode('register')">নতুন ইউজার অ্যাকাউন্ট</button>
+      </div>
+
+      <!-- LOGIN FORM (Handles both Player accounts and Admin credentials: adminbn / bmadmin88) -->
+      <form id="loginForm" onsubmit="handleUnifiedLogin(event)" class="stack-form">
+        <label>ইউজারনেম / মোবাইল নম্বর / আইডি
+          <input type="text" id="loginIdentifier" required placeholder="যেমন: 01XXXXXXXXX অথবা ইউজারনেম" />
+        </label>
+        <label>পাসওয়ার্ড
+          <input type="password" id="loginPassword" required placeholder="আপনার পাসওয়ার্ড লিখুন" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">ভেরিফাই ও লগইন করুন</button>
+      </form>
+
+      <!-- PLAYER REGISTRATION FORM -->
+      <form id="registerForm" onsubmit="handlePlayerRegister(event)" class="stack-form hidden">
+        <label>আপনার নাম / গেমিং নাম (IGN)
+          <input type="text" id="regName" required placeholder="যেমন: Rakib_FF" />
+        </label>
+        <label>ফ্রি ফায়ার UID (ঐচ্ছিক)
+          <input type="text" id="regUid" placeholder="যেমন: 58392014" />
+        </label>
+        <label>মোবাইল নম্বর / ইউজারনেম
+          <input type="text" id="regPhone" required placeholder="01XXXXXXXXX বা ইউজারনেম" />
+        </label>
+        <label>পাসওয়ার্ড সেট করুন
+          <input type="password" id="regPassword" required minlength="4" placeholder="কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">অ্যাকাউন্ট তৈরি ও লগইন করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Apply & Payment Modal -->
+  <div id="applyModal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="applyMatchTitle">ম্যাচে Apply করুন</h3>
+          <small id="applyMatchSub" class="muted"></small>
+        </div>
+        <button class="close-btn" onclick="closeApplyModal()">✕</button>
+      </div>
+
+      <form id="applyForm" onsubmit="handleSubmitApplication(event)" class="stack-form">
+        <div class="form-row">
+          <label>আপনার নাম / টিম বা স্কোয়াড নাম
+            <input type="text" id="appPlayerName" required placeholder="নাম বা স্কোয়াডের নাম লিখুন" />
+          </label>
+          <label>ফ্রি ফায়ার UID
+            <input type="text" id="appFfUid" required placeholder="যেমন: 74829103" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>স্লট নম্বর পছন্দ করুন (খালি স্লট দেখুন)
+            <select id="appSlotNumber" required></select>
+          </label>
+          <label>আপনার যোগাযোগ নম্বর
+            <input type="tel" id="appContactPhone" required placeholder="01XXXXXXXXX" />
+          </label>
+        </div>
+
+        <div id="paymentSectionBox" class="payment-box">
+          <div class="payment-box-top">
+            <div>
+              <strong>সেন্ড মানি পেমেন্ট নির্দেশনা (বিকাশ / নগদ পার্সোনাল)</strong>
+              <p class="muted">এন্ট্রি ফি: <strong id="appFeeDisplay">৳৫০</strong> — নিচের নম্বরে Send Money করুন:</p>
+            </div>
+            <div class="number-copy-box">
+              <span id="officialPayNumber">01898388465</span>
+              <button type="button" class="btn btn-sm btn-cyan" onclick="copyPayNumber()">কপি</button>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top: 12px;">
+            <label>পেমেন্ট মাধ্যম
+              <select id="appPayMethod">
+                <option value="bKash Send Money">বিকাশ (Send Money)</option>
+                <option value="Nagad Send Money">নগদ (Send Money)</option>
+              </select>
+            </label>
+            <label>যে নম্বর থেকে টাকা পাঠিয়েছেন
+              <input type="text" id="appSenderNumber" placeholder="01XXXXXXXXX" />
+            </label>
+          </div>
+          <label style="margin-top: 10px;">Transaction ID (TrxID)
+            <input type="text" id="appTrxId" placeholder="যেমন: BKL89X21P0" />
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">অ্যাপ্লাই সাবমিট করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
